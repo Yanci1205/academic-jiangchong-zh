@@ -1,0 +1,6 @@
+interface:
+  display_name: "中文学术文本降重"
+  short_description: "按类型改写并强制保护事实与局部字数"
+  default_prompt: "Use $academic-rewrite-zh to revise marked Chinese academic text while preserving facts, citations, terminology, local word count, and document formatting."
+policy:
+  allow_implicit_invocation: true
