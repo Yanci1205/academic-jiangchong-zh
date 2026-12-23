@@ -85,6 +85,14 @@ python scripts/build_fact_ledger.py input.docx --paragraphs 164-166 --output fac
 
 `preserve` 文字必须与原文一致。禁止将未实质改写的红字直接转蓝。
 
+仅将必要微调的最小片段单列为 segment，例如：
+
+```json
+{"text":"该村落","color":"purple","context_reason":"指代衔接","before":"其"}
+```
+
+按[黑字牵动条件](boundaries.md)选用“句法不可拆分”“修复语病”“指代衔接”“标点调整”。保留原片段 before，未改文字另列。统一标蓝时改用 blue 并保留两个记录字段。涉及相邻段落时也要列入 paragraphs 和所属单元。验证报告 context_changes 供交付提醒，不计为错误。脚本检查原片段、原因类别和写回位置及颜色，是否确有必要仍须结合原文复核。
+
 风险项必须提供 `comment`，标签仅限“建议保留”“高风险复查”“可继续降重”“需人工确认”。`anchor_text` 应是段落内最小相关文字；省略时才锚定该次新写入的全部文字。不得以整段通用批注代替精确锚点。
 
 修订清单还必须登记模型语义复查结果：

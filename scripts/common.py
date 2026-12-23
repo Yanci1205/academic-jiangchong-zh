@@ -12,6 +12,7 @@ from docx import Document
 
 
 BLUE = "0070C0"
+PURPLE = "7030A0"
 BLACK = "000000"
 RED_NAMES = {"FF0000", "F12828", "F39800", "RED"}
 GREEN_NAMES = {"00B050", "008000", "GREEN"}

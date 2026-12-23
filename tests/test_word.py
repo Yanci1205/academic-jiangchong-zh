@@ -51,6 +51,38 @@ class WordCase(unittest.TestCase):
         self.assertEqual(len(doc.comments), 1)
         self.assertEqual(doc.paragraphs[1].text, "调查范围仅限村内。")
 
+    def add_context(self, color="purple", reason="指代衔接"):
+        spec = json.loads(self.spec.read_text(encoding="utf8"))
+        spec["paragraphs"] = spec["paragraphs"][:1]
+        spec["paragraphs"].append({"index": 1, "segments": [
+            {"text": "调查范围仅限", "color": "black"},
+            {"text": "两村内", "before": "村内", "context_reason": reason, "color": color},
+            {"text": "。", "color": "black"}]})
+        self.spec.write_text(json.dumps(spec), encoding="utf8")
+        apply(self.src, self.spec, self.out)
+
+    def test_context_colors(self):
+        for color, rgb in [("purple", "7030A0"), ("blue", "0070C0")]:
+            with self.subTest(color=color):
+                self.add_context(color)
+                result = self.check_output()
+                self.assertTrue(result["passed"], result["issues"])
+                self.assertEqual(result["context_changes"][0]["reason"], "指代衔接")
+                runs = Document(self.out).paragraphs[1].runs
+                self.assertEqual([str(r.font.color.rgb) for r in runs if r.text],
+                                 ["000000", rgb, "000000"])
+
+    def test_missing_reason(self):
+        self.add_context(reason="")
+        self.assertIn("invalid_context_markup", self.check_output()["issues"])
+
+    def test_wrong_color(self):
+        self.add_context()
+        doc = Document(self.out)
+        doc.paragraphs[1].runs[-2].font.color.rgb = RGBColor.from_string("000000")
+        doc.save(self.out)
+        self.assertIn("invalid_context_markup", self.check_output()["issues"])
+
     def test_context_changed(self):
         doc = Document(self.out)
         doc.paragraphs[1].text = "调查范围包括村外。"

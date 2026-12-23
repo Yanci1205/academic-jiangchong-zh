@@ -10,10 +10,10 @@ from pathlib import Path
 from docx import Document
 from docx.shared import RGBColor
 
-from common import BLACK, BLUE, load_json, save_json
+from common import BLACK, BLUE, PURPLE, load_json, save_json
 
 
-NAMED_COLORS = {"black": BLACK, "blue": BLUE}
+NAMED_COLORS = {"black": BLACK, "blue": BLUE, "purple": PURPLE}
 COMMENT_LABELS = {"建议保留", "高风险复查", "可继续降重", "需人工确认"}
 
 

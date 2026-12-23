@@ -9,8 +9,40 @@ from pathlib import Path
 
 from docx import Document
 
-from common import BLUE, color_hex, is_red, load_json, protected_phrases, save_json
+from common import BLUE, PURPLE, color_hex, is_red, load_json, protected_phrases, save_json
 from validate_comments import validate_comments
+
+
+CONTEXT_REASONS = {"句法不可拆分", "修复语病", "指代衔接", "标点调整"}
+
+
+def context_edits(item, original, revised):
+    """Check context spans at their output offsets even across split runs."""
+    offset = 0
+    edits = []
+    valid = True
+    colors = []
+    for run in revised.runs:
+        colors.extend([color_hex(run)] * len(run.text))
+    output = revised.text
+    for segment in item.get("segments", []):
+        text = segment.get("text", "")
+        end = offset + len(text)
+        color = str(segment.get("color", "blue")).lower().lstrip("#")
+        purple = color in ("purple", PURPLE.lower())
+        if purple or "context_reason" in segment:
+            reason = segment.get("context_reason")
+            before = segment.get("before")
+            rgb = PURPLE if purple else BLUE
+            valid &= bool(reason in CONTEXT_REASONS and before and before in original
+                          and text and text != before and output[offset:end] == text
+                          and colors[offset:end] == [rgb] * len(text))
+            edits.append(dict(paragraph=int(item["index"]), start=offset, before=before,
+                              after=text, reason=reason, color=rgb))
+        elif color != "preserve" and PURPLE in colors[offset:end]:
+            valid = False
+        offset = end
+    return edits, valid
 
 
 def validate(
@@ -30,12 +62,22 @@ def validate(
     preserve_segments = []
     units = []
     semantic_review = {}
+    context_changes = []
+    invalid_context = []
+    source = original.paragraphs
+    output = revised.paragraphs
 
     if revisions_path:
         spec = load_json(revisions_path)
         semantic_review = spec.get("semantic_review", {})
         for item in spec.get("paragraphs", []):
-            changed_indexes.add(int(item["index"]))
+            index = int(item["index"])
+            changed_indexes.add(index)
+            if 0 <= index < min(len(source), len(output)):
+                edits, valid = context_edits(item, source[index].text, output[index])
+                context_changes.extend(edits)
+                if not valid:
+                    invalid_context.append(index)
             preserve_segments.extend(
                 str(segment.get("text", ""))
                 for segment in item.get("segments", [])
@@ -165,6 +207,8 @@ def validate(
         validate_comments(revised_path, revisions_path) if revisions_path else None
     )
     issues = []
+    if invalid_context:
+        issues.append("invalid_context_markup")
     if red_runs:
         issues.append("residual_red_text")
     if revisions_path and untouched_changes:
@@ -196,6 +240,8 @@ def validate(
     return {
         "original": str(original_path.resolve()),
         "revised": str(revised_path.resolve()),
+        "context_changes": context_changes,
+        "invalid_context_paragraphs": invalid_context,
         "summary": {
             "original_chars": len(original_text),
             "revised_chars": len(revised_text),
