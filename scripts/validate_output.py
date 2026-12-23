@@ -53,6 +53,7 @@ def validate(
     minimum_ratio: float,
     maximum_ratio: float,
     facts_path: Path | None,
+    strict_character_budget: bool = False,
 ) -> dict:
     original = Document(original_path)
     revised = Document(revised_path)
@@ -207,6 +208,7 @@ def validate(
         validate_comments(revised_path, revisions_path) if revisions_path else None
     )
     issues = []
+    warnings = []
     if invalid_context:
         issues.append("invalid_context_markup")
     if red_runs:
@@ -216,7 +218,10 @@ def validate(
     if missing_protected:
         issues.append("missing_protected_text")
     if any(not unit["passed"] for unit in unit_results):
-        issues.append("scoped_character_budget_failed")
+        if strict_character_budget:
+            issues.append("scoped_character_budget_failed")
+        else:
+            warnings.append("scoped_character_budget_review")
     if missing_numbers:
         issues.append("missing_numbers_in_changed_scope")
     if added_numbers:
@@ -265,6 +270,8 @@ def validate(
                 comment_result["structural_validation_passed"] if comment_result else True
             ),
         },
+        "warnings": warnings,
+        "strict_character_budget": strict_character_budget,
         "issues": issues,
         "details": {
             "red_runs": red_runs,
@@ -291,6 +298,8 @@ def main() -> None:
     parser.add_argument("--protected", type=Path)
     parser.add_argument("--minimum-character-ratio", type=float, default=0.98)
     parser.add_argument("--maximum-character-ratio", type=float, default=1.05)
+    parser.add_argument("--strict-character-budget", action="store_true",
+                        help="Fail validation when a unit falls outside its length range.")
     parser.add_argument("--facts", type=Path)
     parser.add_argument("--report", "-o", type=Path, required=True)
     args = parser.parse_args()
@@ -302,9 +311,12 @@ def main() -> None:
         args.minimum_character_ratio,
         args.maximum_character_ratio,
         args.facts,
+        strict_character_budget=args.strict_character_budget,
     )
     save_json(result, args.report)
     print(f"passed={result['passed']} issues={','.join(result['issues']) or 'none'}")
+    if result["warnings"]:
+        print("warnings=" + ",".join(result["warnings"]))
     print(args.report.resolve())
     if not result["passed"]:
         raise SystemExit(1)

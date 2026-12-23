@@ -42,9 +42,21 @@ class WordCase(unittest.TestCase):
     def check_output(self):
         return validate(self.src, self.out, self.spec, None, .98, 1.05, None)
 
+    def test_length_review_and_strict_mode(self):
+        for minimum, maximum in [(1.1, 1.2), (.8, .9)]:
+            with self.subTest(minimum=minimum):
+                args = (self.src, self.out, self.spec, None, minimum, maximum, None)
+                advisory = validate(*args)
+                self.assertTrue(advisory["passed"])
+                self.assertEqual(advisory["warnings"], ["scoped_character_budget_review"])
+                strict = validate(*args, strict_character_budget=True)
+                self.assertFalse(strict["passed"])
+                self.assertIn("scoped_character_budget_failed", strict["issues"])
+
     def test_writeback(self):
         result = self.check_output()
         self.assertTrue(result["passed"], result["issues"])
+        self.assertEqual(result["warnings"], [])
         doc = Document(self.out)
         self.assertEqual(doc.paragraphs[0].text, "根据调查组的记录，甲村有12处古井，乙村有8处古井[1]。")
         self.assertEqual([str(r.font.color.rgb) for r in doc.paragraphs[0].runs if r.text], ["0070C0", "008000"])

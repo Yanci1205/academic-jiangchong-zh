@@ -27,7 +27,7 @@ python scripts/inspect_docx.py input.docx --output inspection.json
 }
 ```
 
-若为了补足字数调整同一小节的相邻段落，应将这些段落全部纳入同一 unit，并在 `paragraphs` 中登记实际修改。
+不得为凑字数扩大修改范围。若因语义衔接需要调整同一小节的相邻段落，应将这些段落全部纳入同一 unit，并在 `paragraphs` 中登记实际修改。
 
 ## 3. 建立事实账本
 
@@ -137,7 +137,7 @@ python scripts/validate_output.py input.docx output.docx `
   --report validation.json
 ```
 
-验证失败时不得交付，也不得降低阈值。应自动返回改写循环，继续修改目标单元，直到事实、局部字数、颜色和重复风险同时满足；只有事实边界需要用户判断、缺少必要材料或权限时才暂停。
+默认篇幅偏差仅提醒复核。用户明确要求严格控制比例时，在验证命令加 `--strict-character-budget`。验证失败时不得交付，也不得降低阈值。应自动返回改写循环，继续修改目标单元，直到事实、颜色和降重效果通过复核，并满足用户明确的硬性要求；只有事实边界需要用户判断、缺少必要材料或权限时才暂停。
 
 另可单独检查批注结构：
 
