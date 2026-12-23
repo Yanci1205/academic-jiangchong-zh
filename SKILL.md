@@ -5,7 +5,7 @@ description: Rewrite Chinese academic text and marked portions of Word documents
 
 # 中文学术文本降重
 
-当前版本：v0.2.0 开发版。
+当前版本：v0.2.0。
 
 ## 启动协议
 
