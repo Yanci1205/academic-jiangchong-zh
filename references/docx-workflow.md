@@ -123,7 +123,7 @@ python scripts/apply_revisions.py input.docx revisions.json output.docx
 python scripts/detect_repeated_spans.py output.docx source.docx --min-length 7 --protected protected.json --output overlaps.json
 ```
 
-保护项保留；普通表达继续改写；事实顺序同构时重组句群；继续处理会破坏事实时标记人工确认。
+保护项保留；普通表达继续改写；句群同构时按所选改写强度复核；继续处理会破坏事实时标记人工确认。
 
 ## 7. 强制验证
 
