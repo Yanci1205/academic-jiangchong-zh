@@ -52,7 +52,7 @@ def validate(
                         "maximum_ratio": float(unit.get("maximum_ratio", maximum_ratio)),
                     }
                 )
-                changed_indexes.update(indexes)
+
 
     if changed_indexes and not units:
         units.append(
@@ -84,6 +84,7 @@ def validate(
     untouched_changes = []
     if revisions_path:
         common_length = min(len(original.paragraphs), len(revised.paragraphs))
+        untouched_changes.extend(range(common_length, max(len(original.paragraphs), len(revised.paragraphs))))
         for index in range(common_length):
             if index not in changed_indexes and original.paragraphs[index].text != revised.paragraphs[index].text:
                 untouched_changes.append(index)
