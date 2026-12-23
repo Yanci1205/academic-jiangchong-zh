@@ -151,6 +151,8 @@ python scripts/validate_output.py input.docx output.docx ^
 
 ## 交付标准
 
+默认提供 Word 改稿和一至两句验证摘要。需要复核的位置用文内批注标明。修改清单和详细验证报告保留在本地，按需提供。
+
 一个完整 DOCX 降重任务通常需要满足：
 
 - 原始事实、数据、专名、图表号、引用和术语无遗漏、无擅自新增；

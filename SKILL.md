@@ -254,9 +254,15 @@ python scripts/validate_output.py input.docx output.docx ^
 python scripts/apply_revisions.py input.docx revisions.json output.docx
 ```
 
-始终另存新版本，不覆盖源文件。默认目标改写标蓝，必要的上下文微调标紫。按 [写回规则](references/docx-workflow.md) 记录每处微调，交付时告知位置和原因。交付前还应按文档处理流程进行渲染与页面检查；缺少渲染环境时，必须说明仅完成结构验证。
+始终另存新版本，不覆盖源文件。默认目标改写标蓝，必要的上下文微调标紫。按 [写回规则](references/docx-workflow.md) 在本地记录每处微调的位置、前后文字和原因。交付前还应按文档处理流程进行渲染与页面检查；缺少渲染环境时，必须说明仅完成结构验证。
 
 存在风险项时必须写入 Word 原生批注，限用“建议保留”“高风险复查”“可继续降重”“需人工确认”四类标签。批注锚定到最小相关文字，不得笼统锚定整段。风险项若未在 revisions JSON 中提供 `comment`，写回脚本应拒绝生成；不得绕过批注管线。详见 [docx-workflow.md](references/docx-workflow.md) 与 [risk-review.md](references/risk-review.md)。
+
+## 默认交付（DOCX）
+
+- 简洁输出只提供改稿 Word 和一至两句验证摘要。按风险规则添加必要批注，不为普通修改逐条加批注。
+- 摘要只说实际验证结果和需人工确认的数量。有待确认项时提示查看文内批注。未完成的检查须简短注明。正文再长也不逐段复述、不展开修改理由或粘贴日志。
+- 按轮次在本地任务目录保留原稿对应的修改清单（revisions.json）与验证报告（validation.json），避免覆盖前一轮。仅在用户要求明细、完整或调试输出时提供相应记录。
 
 ## 交付判定
 
@@ -268,6 +274,6 @@ python scripts/apply_revisions.py input.docx revisions.json output.docx
 - 7 字重复已分类并完成二轮处理；
 - 表达自然且符合对应段落类型；
 - 数字、专名、图号、引用和术语保持准确。
-- 风险批注数量、分类和结构验证结果已写入交付报告。
+- 风险批注数量、分类和结构验证结果已写入本地验证报告。
 
 任一条件失败，继续回退修改；只有需要用户决定事实或取舍边界时才标记人工确认并暂停。
